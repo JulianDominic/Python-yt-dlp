@@ -1,3 +1,4 @@
+import json
 import dataclasses
 import os
 import pathlib
@@ -13,7 +14,6 @@ class Video:
                  audio_formats:dict[str,AudioFormat],
                  video_format_id:str="",
                  audio_format_id:str="",
-                 video_ext:str="",
                 ):
         self.url = url
         self.title = title
@@ -21,7 +21,6 @@ class Video:
         self.audio_formats = audio_formats
         self.video_format_id = video_format_id
         self.audio_format_id = audio_format_id
-        self.video_ext = video_ext
 
     def __str__(self) -> str:
         line = '=' * (len(self.title) + 10)
@@ -49,23 +48,22 @@ class Video:
             selection = input("> ").lower().strip()
         self.audio_format_id = selection
     
-    def download_video(self, download_path:str):
+    def download_video(self, config):
         assert self.video_format_id != ""
         assert self.audio_format_id != ""
-        assert self.video_ext != ""
 
         # create a directory for the video
-        video_dir_path = pathlib.Path(download_path, self.title)
+        video_dir_path = pathlib.Path(config["download_path"], self.title)
         video_dir_path.mkdir(exist_ok=True)
 
         ydl_opts = {
             "paths": {
                 # already guaranteed to be valid while loading the config
-                "home": pathlib.Path(download_path, self.title),
+                "home": str(video_dir_path),
             },
             "format": f"{self.video_format_id}+{self.audio_format_id}",
             "outtmpl": "%(title)s.%(ext)s",
-            "merge_output_format": self.video_ext,
+            "merge_output_format": config["video_ext"],
         }
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl: # type: ignore
@@ -75,11 +73,11 @@ class Video:
 class AudioFormat:
     format_id: str
     acodec: str
-    audio_ext: str
+    bitrate: float
     language: str
 
     def __str__(self) -> str:
-        return f"audio codec={self.acodec}, audio language={self.language}"
+        return f"audio codec={self.acodec}, audio language={self.language}, bitrate={self.bitrate}"
 
 @dataclasses.dataclass
 class VideoFormat:
@@ -116,7 +114,7 @@ def get_video_info(url:str):
                 audio_formats[format["format_id"]] = AudioFormat(
                     format_id=format["format_id"],
                     acodec=format["acodec"],
-                    audio_ext=format["audio_ext"],
+                    bitrate=format["abr"],
                     language=format["language"],
                 )
             # video format
@@ -203,7 +201,7 @@ def main():
                 input("! Unknown input. Press any key to continue")
         clear_terminal()
     
-    video.download_video(config["download_path"])
+    video.download_video(config)
 
     input("Press any key to exit")
 
