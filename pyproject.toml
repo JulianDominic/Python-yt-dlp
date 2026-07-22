@@ -1,0 +1,10 @@
+[project]
+name = "python-yt-dlp"
+version = "0.1.0"
+description = "CLI wrapper for yt-dlp made in Python"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pyyaml>=6.0.3",
+    "yt-dlp>=2026.7.4",
+]
