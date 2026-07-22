@@ -182,6 +182,7 @@ def main():
         print("[0]. Download video")
         print("[1]. Change Video Format")
         print("[2]. Change Audio Format")
+        print("[exit]. To exit")
         selection = input("> ").lower().strip()
         match selection:
             case "0":
@@ -196,6 +197,8 @@ def main():
             case "2":
                 clear_terminal()
                 video.select_audio_format()
+            case "exit":
+                return 0
             case _:
                 input("! Unknown input. Press any key to continue")
         clear_terminal()
