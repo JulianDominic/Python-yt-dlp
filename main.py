@@ -170,8 +170,8 @@ def main():
     if config is None:
         return 1
 
-    url = input("Enter video URL; (type 'exit' to quit)\n> ").lower().strip()
-    if url == "exit":
+    url = input("Enter video URL; (type 'exit' to quit)\n> ").strip()
+    if url.lower() == "exit":
         return 0
     video = get_video_info(url)
 
