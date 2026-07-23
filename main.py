@@ -12,19 +12,18 @@ class Video:
                  title:str,
                  video_formats:dict[str,VideoFormat],
                  audio_formats:dict[str,AudioFormat],
-                 video_format_id:str="",
-                 audio_format_id:str="",
                 ):
         self.url = url
         self.title = title
         self.video_formats = video_formats
         self.audio_formats = audio_formats
-        self.video_format_id = video_format_id
-        self.audio_format_id = audio_format_id
+        self.video_format_id = ""
+        self.audio_format_id = ""
+        self.is_download_subtitles = False
 
     def __str__(self) -> str:
         line = '=' * (len(self.title) + 10)
-        return f"{line}\nTitle: {self.title}\nURL: {self.url}\nVideo Format: {self.video_formats.get(self.video_format_id, "! No video format selected yet")}\nAudio Format: {self.audio_formats.get(self.audio_format_id, "! No audio format selected yet")}\n{line}"
+        return f"{line}\nTitle: {self.title}\nURL: {self.url}\nVideo Format: {self.video_formats.get(self.video_format_id, "! No video format selected yet")}\nAudio Format: {self.audio_formats.get(self.audio_format_id, "! No audio format selected yet")}\n{"English subtitles selected" if self.is_download_subtitles else "No subtitles selected"}\n{line}"
     
     def select_video_format(self):
         formats_str = ""
@@ -47,6 +46,9 @@ class Video:
             print(formats_str)
             selection = input("> ").lower().strip()
         self.audio_format_id = selection
+
+    def toggle_download_subtitles(self):
+        self.is_download_subtitles = not self.is_download_subtitles
     
     def download_video(self, config):
         assert self.video_format_id != ""
@@ -65,6 +67,16 @@ class Video:
             "outtmpl": "%(title)s.%(ext)s",
             "merge_output_format": config["video_ext"],
         }
+
+        if self.is_download_subtitles:
+            # manual subtitles
+            ydl_opts["writesubtitles"] = True
+            # auto generated captions (as fallback)
+            ydl_opts["writeautomaticsubs"] = True
+            # TODO: allow variable language via config
+            ydl_opts["subtitleslangs"] = ["en.*"]
+            # TODO: allow variable format via config
+            ydl_opts["subtitlesformat"] = "srt"
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl: # type: ignore
             ydl.download(self.url)
@@ -180,6 +192,7 @@ def main():
         print("[0]. Download video")
         print("[1]. Change Video Format")
         print("[2]. Change Audio Format")
+        print("[3]. Toggle Download Subtitles")
         print("[exit]. To exit")
         selection = input("> ").lower().strip()
         match selection:
@@ -195,6 +208,9 @@ def main():
             case "2":
                 clear_terminal()
                 video.select_audio_format()
+            case "3":
+                clear_terminal()
+                video.toggle_download_subtitles()
             case "exit":
                 return 0
             case _:
