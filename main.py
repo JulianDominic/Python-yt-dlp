@@ -1,8 +1,8 @@
-import json
 import dataclasses
 import os
 import pathlib
 import subprocess
+import sys
 import yaml
 import yt_dlp
 
@@ -160,17 +160,24 @@ def load_config() -> dict | None:
 
         # check download_path
         if "download_path" not in config:
-            print("! download_path not found in config.yaml")
+            print("! download_path not found in config.yaml", file=sys.stderr)
             return None
-        if config["download_path"] is None or not pathlib.Path(config["download_path"]).exists():
-            print("! invalid download_path in config.yaml")
+        if config["download_path"] is None:
+            print("! download_path field cannot be empty in config.yaml", file=sys.stderr)
+            return None
+        if not pathlib.Path(config["download_path"]).exists():
+            print("! download_path in config.yaml does not exist in the filesystem", file=sys.stderr)
             return None
 
         # check video_ext
-        # frankly, I can't be bothered to list all valid video exts, so I'm just checking if the field exists
         if "video_ext" not in config:
-            print("! video_ext not found in config.yaml")
+            print("! video_ext not found in config.yaml", file=sys.stderr)
             return None
+        if config["video_ext"] is None:
+            print("! video_ext field cannot be empty in config.yaml", file=sys.stderr)
+            return None
+
+        # TODO: check for valid video_exts
 
         return config
 
@@ -198,7 +205,7 @@ def main():
         match selection:
             case "0":
                 if video.audio_format_id == "" or video.video_format_id == "":
-                    print("! Audio/Video format has not been selected")
+                    print("! Audio/Video format has not been selected", file=sys.stderr)
                     input("Press any key to continue")
                 else:
                     finalised = True
@@ -214,7 +221,8 @@ def main():
             case "exit":
                 return 0
             case _:
-                input("! Unknown input. Press any key to continue")
+                print("! Unknown input", file=sys.stderr)
+                input("Press any key to continue")
         clear_terminal()
     
     video.download_video(config)
