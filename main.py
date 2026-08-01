@@ -160,7 +160,7 @@ def clear_terminal():
     command = "clear"  # mac os/linux
     if os.name == "nt":  # windows
         command = "cls"
-    subprocess.run(command, shell=True)
+    subprocess.run(command, shell=True, check=False)
 
 
 def load_config() -> dict | None:
