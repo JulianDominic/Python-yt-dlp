@@ -3,16 +3,19 @@ import os
 import pathlib
 import subprocess
 import sys
+
 import yaml
 import yt_dlp
 
+
 class Video:
-    def __init__(self,
-                 url:str,
-                 title:str,
-                 video_formats:dict[str,VideoFormat],
-                 audio_formats:dict[str,AudioFormat],
-                ):
+    def __init__(
+        self,
+        url: str,
+        title: str,
+        video_formats: dict[str, VideoFormat],
+        audio_formats: dict[str, AudioFormat],
+    ):
         self.url = url
         self.title = title
         self.video_formats = video_formats
@@ -22,9 +25,9 @@ class Video:
         self.is_download_subtitles = False
 
     def __str__(self) -> str:
-        line = '=' * (len(self.title) + 10)
-        return f"{line}\nTitle: {self.title}\nURL: {self.url}\nVideo Format: {self.video_formats.get(self.video_format_id, "! No video format selected yet")}\nAudio Format: {self.audio_formats.get(self.audio_format_id, "! No audio format selected yet")}\n{"English subtitles selected" if self.is_download_subtitles else "No subtitles selected"}\n{line}"
-    
+        line = "=" * (len(self.title) + 10)
+        return f"{line}\nTitle: {self.title}\nURL: {self.url}\nVideo Format: {self.video_formats.get(self.video_format_id, '! No video format selected yet')}\nAudio Format: {self.audio_formats.get(self.audio_format_id, '! No audio format selected yet')}\n{'English subtitles selected' if self.is_download_subtitles else 'No subtitles selected'}\n{line}"
+
     def select_video_format(self):
         formats_str = ""
         for format_id, video_format in self.video_formats.items():
@@ -49,7 +52,7 @@ class Video:
 
     def toggle_download_subtitles(self):
         self.is_download_subtitles = not self.is_download_subtitles
-    
+
     def download_video(self, config):
         assert self.video_format_id != ""
         assert self.audio_format_id != ""
@@ -78,8 +81,9 @@ class Video:
             # TODO: allow variable format via config
             ydl_opts["subtitlesformat"] = "srt"
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl: # type: ignore
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:  # type: ignore
             ydl.download(self.url)
+
 
 @dataclasses.dataclass
 class AudioFormat:
@@ -91,6 +95,7 @@ class AudioFormat:
     def __str__(self) -> str:
         return f"audio codec={self.acodec}, audio language={self.language}, bitrate={self.bitrate}"
 
+
 @dataclasses.dataclass
 class VideoFormat:
     format_id: str
@@ -100,16 +105,18 @@ class VideoFormat:
     # video_ext doesn't matter as ffmpeg can do any
 
     def __str__(self) -> str:
-        return f"resolution={self.resolution}, fps={self.fps}, video codec={self.vcodec}"
+        return (
+            f"resolution={self.resolution}, fps={self.fps}, video codec={self.vcodec}"
+        )
 
 
-def get_video_info(url:str):
-    audio_formats:dict[str,AudioFormat] = {}
-    video_formats:dict[str,VideoFormat] = {}
+def get_video_info(url: str):
+    audio_formats: dict[str, AudioFormat] = {}
+    video_formats: dict[str, VideoFormat] = {}
 
     with yt_dlp.YoutubeDL({}) as ydl:
         info = ydl.extract_info(url, download=False)
-        
+
         title = info.get("title")
         assert title != None
 
@@ -148,14 +155,16 @@ def get_video_info(url:str):
         audio_formats=audio_formats,
     )
 
+
 def clear_terminal():
-    command = "clear" # mac os/linux
-    if os.name == "nt": # windows
+    command = "clear"  # mac os/linux
+    if os.name == "nt":  # windows
         command = "cls"
     subprocess.run(command, shell=True)
 
+
 def load_config() -> dict | None:
-    with open("config.yaml", 'r') as config_file:
+    with open("config.yaml", "r") as config_file:
         config = yaml.safe_load(config_file)
 
         # check download_path
@@ -163,10 +172,15 @@ def load_config() -> dict | None:
             print("! download_path not found in config.yaml", file=sys.stderr)
             return None
         if config["download_path"] is None:
-            print("! download_path field cannot be empty in config.yaml", file=sys.stderr)
+            print(
+                "! download_path field cannot be empty in config.yaml", file=sys.stderr
+            )
             return None
         if not pathlib.Path(config["download_path"]).exists():
-            print("! download_path in config.yaml does not exist in the filesystem", file=sys.stderr)
+            print(
+                "! download_path in config.yaml does not exist in the filesystem",
+                file=sys.stderr,
+            )
             return None
 
         # check video_ext
@@ -224,7 +238,7 @@ def main():
                 print("! Unknown input", file=sys.stderr)
                 input("Press any key to continue")
         clear_terminal()
-    
+
     video.download_video(config)
 
     input("Press any key to exit")
