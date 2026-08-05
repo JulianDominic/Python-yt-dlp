@@ -207,7 +207,7 @@ def main():
             case "0":
                 if video.audio_format_id == "" or video.video_format_id == "":
                     print("! Audio/Video format has not been selected", file=sys.stderr)
-                    input("Press any key to continue")
+                    input("Press enter to continue")
                 else:
                     finalised = True
             case "1":
@@ -223,12 +223,12 @@ def main():
                 return 0
             case _:
                 print("! Unknown input", file=sys.stderr)
-                input("Press any key to continue")
+                input("Press enter to continue")
         clear_terminal()
     
     video.download_video(config)
 
-    input("Press any key to exit")
+    input("Press enter to exit")
 
 
 if __name__ == "__main__":
