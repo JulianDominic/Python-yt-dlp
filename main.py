@@ -5,6 +5,7 @@ import subprocess
 import sys
 import yaml
 import yt_dlp
+from pathvalidate import sanitize_filename
 
 class Video:
     def __init__(self,
@@ -55,7 +56,7 @@ class Video:
         assert self.audio_format_id != ""
 
         # create a directory for the video
-        video_dir_path = pathlib.Path(config["download_path"], self.title)
+        video_dir_path = pathlib.Path(config["download_path"], sanitize_filename(self.title))
         video_dir_path.mkdir(exist_ok=True)
 
         ydl_opts = {
