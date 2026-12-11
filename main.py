@@ -127,7 +127,7 @@ def get_video_info(url: str):
             resolution = format["resolution"]
             # audio format
             if resolution == "audio only":
-                if format["acodec"] == "none" or format["language"] == "none":
+                if format.get("acodec") is None or format["acodec"] == "none" or format["language"] == "none":
                     continue
 
                 audio_formats[format["format_id"]] = AudioFormat(
